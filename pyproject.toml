@@ -115,9 +115,11 @@ disallow_untyped_defs = false
 check_untyped_defs = true
 
 [tool.pytest.ini_options]
-addopts = "-rxXs"
+addopts = "-rxXs --cov --cov-context=test --cov-report= -p qtraceai_pytest_plugin"
 filterwarnings = [
   "error",
+  "ignore:websockets\\.legacy is deprecated:DeprecationWarning",
+  "ignore:websockets\\.server\\.WebSocketServerProtocol is deprecated:DeprecationWarning",
   # Until https://github.com/encode/httpcore/pull/1119 fixes https://github.com/encode/httpx/issues/3597.
   "ignore::pytest.PytestUnraisableExceptionWarning",
   "ignore: You seem to already have a custom sys.excepthook handler installed. I'll skip installing Trio's custom handler, but this means MultiErrors will not show full tracebacks.:RuntimeWarning",
@@ -130,5 +132,12 @@ markers = [
 ]
 
 [tool.coverage.run]
-omit = ["venv/*"]
-include = ["httpx/*", "tests/*"]
+branch = true
+source = ["httpx"]
+relative_files = true
+core = "pytrace"
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+precision = 2
