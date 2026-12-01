@@ -3,17 +3,9 @@ pipeline {
 
     options {
         skipDefaultCheckout()
-        timeout(time: 30, unit: 'MINUTES')
+        timeout(time: 90, unit: 'MINUTES')
         buildDiscarder(logRotator(numToKeepStr: '20'))
         disableConcurrentBuilds()
-    }
-
-    parameters {
-        string(
-            name: 'SOURCE_COMMIT',
-            defaultValue: '',
-            description: 'Optional full Git SHA from the QZTrace scan. Blank uses the configured SCM branch tip.'
-        )
     }
 
     stages {
@@ -23,14 +15,6 @@ pipeline {
                 checkout scm
                 sh '''
                     set -eu
-                    if [ -n "$SOURCE_COMMIT" ]; then
-                        if ! printf '%s\\n' "$SOURCE_COMMIT" | grep -Eq '^[0-9a-fA-F]{40}$'; then
-                            echo 'SOURCE_COMMIT must be a full 40-character Git SHA.'
-                            exit 1
-                        fi
-                        git merge-base --is-ancestor "$SOURCE_COMMIT" HEAD
-                        git checkout --detach "$SOURCE_COMMIT"
-                    fi
                     mkdir -p artifacts
                     git rev-parse HEAD > artifacts/git-commit.txt
                     cat artifacts/git-commit.txt
